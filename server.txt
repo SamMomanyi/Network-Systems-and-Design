@@ -1,0 +1,69 @@
+#include<stdio.h>
+#include<string.h>
+#include<stdlib.h>
+#include<unistd.h>
+#include<arpa/inet.h>
+
+int main(){
+    // variables
+    int serversocketfd, clientsocketfd;
+    struct sockaddr_in serveraddress, clientaddress;
+    int clientaddresslength;
+
+    // create a socket
+    serversocketfd = socket(AF_INET, SOCK_STREAM, 0);
+    if(serversocketfd == -1){
+        printf("failed to create a socket\n");
+        exit(1);
+    }
+    else{
+        printf("socket: %d\n", serversocketfd);
+    }
+    
+    // bin 
+    bzero(&serveraddress, sizeof(serveraddress));
+    serveraddress.sin_family = AF_INET;
+    serveraddress.sin_addr.s_addr = htonl(INADDR_ANY);
+    serveraddress.sin_port = htons(4444);
+
+    if(bind(serversocketfd, (struct sockaddr*)&serveraddress, sizeof(serveraddress)) != 0){
+        printf("failed to bind the socket\n");
+        exit(1);
+    }
+    else{
+        printf("bound \n");
+    }
+
+    // listening 
+
+    if(listen(serversocketfd, 1) != 0){
+        printf("failed to listen\n");
+        exit(1);
+    }
+    else{
+        printf("listening ----- \n");
+    }
+    
+    // accepting 
+    bzero(&clientaddress, sizeof(clientaddress));
+    clientsocketfd = accept(serversocketfd, (struct sockaddr*)&clientaddress, &clientaddresslength);
+    if(clientsocketfd == -1){
+        printf("failed to accept the client\n");
+        exit(1);
+    }
+    else{
+        printf("accepted the client\n");
+    }
+    // writting (communication)
+    char *msg = "hello from the server";
+    write(clientsocketfd, msg, strlen(msg));
+    printf("message sent to the client\n");
+
+    // close
+    close(clientsocketfd);
+    printf("client socket closed\n");
+    close(serversocketfd);
+    printf("server socket closed\n");
+    return 0;
+    
+}

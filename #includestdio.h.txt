@@ -1,0 +1,47 @@
+#include<stdio.h>
+#include<string.h>
+#include<stdlib.h>
+#include<unistd.h>
+#include<arpa/inet.h>
+
+int main(){
+
+
+    // variable declarations
+    int socketfd;
+    struct sockaddr_in serveraddress;
+
+    // create a socket
+    socketfd= socket(AF_INET, SOCK_STREAM, 0);
+    if(socketfd == -1){
+        printf("failed to create a socket\n");
+        exit(1);
+    }
+    else{
+        printf("socket: %d\n", socketfd);
+    }
+
+    // connect 
+    bzero(&serveraddress, sizeof(serveraddress));
+    serveraddress.sin_family = AF_INET;
+    serveraddress.sin_addr.s_addr = inet_addr("127.0.0.0");
+    serveraddress.sin_port = htons(4444);
+
+    if(connect(socketfd, (struct sockaddr*)&serveraddress, sizeof(serveraddress)) != 0){
+        printf("failed to connect \n");
+        exit(1);
+    }
+    else{
+        printf("connected to the server\n");
+    }
+
+    // read 
+    char buff[128];
+    read(socketfd, buff,128);
+    printf("recieved:  %s\n", buff);
+
+    // close
+    close(socketfd);
+    printf("socket closed\n");
+    return 0;
+}
